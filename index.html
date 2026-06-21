@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1, viewport-fit=cover" />
+    <meta name="description" content="探索老挝 AR - 沉浸式探索老挝古迹，AR奇遇，指尖上的千年文明" />
+    <meta name="keywords" content="老挝,AR,增强现实,文旅,琅勃拉邦,万象,塔銮" />
+    <meta name="theme-color" content="#C8A45C" />
+    <title>探索老挝 AR - Explore Laos AR</title>
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600;700;800;900&family=Noto+Serif+SC:wght@400;500;600;700;900&family=Noto+Sans+SC:wght@300;400;500;600;700&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Custom Styles -->
+    <link rel="stylesheet" href="./css/style.css" />
+    
+    <style>
+        /* Logo 圆角去白边 */
+        .logo-container img {
+            border-radius: 50%;
+            overflow: hidden;
+            background: transparent;
+            width: 48px;
+            height: 48px;
+            object-fit: cover;
+            object-position: center;
+        }
+
+        /* AR 相机画面居中 */
+        video {
+            position: absolute !important;
+            top: 50% !important;
+            left: 50% !important;
+            transform: translate(-50%, -50%) !important;
+            min-width: 100vw;
+            min-height: 100vh;
+            object-fit: cover;
+            z-index: -1;
+        }
+
+        /* AI Agent 按钮防遮挡 - 上移 120px */
+        .ai-agent-button {
+            position: fixed;
+            bottom: 120px;
+            right: 20px;
+            z-index: 9999;
+            width: 56px;
+            height: 56px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #C8A45C, #D4B06A);
+            box-shadow: 0 4px 12px rgba(200, 164, 92, 0.4);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: none;
+            color: white;
+            font-size: 24px;
+        }
+
+        .ai-agent-button:hover {
+            transform: scale(1.1);
+            box-shadow: 0 6px 16px rgba(200, 164, 92, 0.6);
+        }
+
+        .ai-agent-button:active {
+            transform: scale(0.95);
+        }
+
+        /* 移动端适配 */
+        @media (max-width: 768px) {
+            .ai-agent-button {
+                bottom: 100px;
+                right: 16px;
+                width: 50px;
+                height: 50px;
+            }
+        }
+
+        /* 防止 iPhone 安全区域遮挡 */
+        @supports (padding: max(0px)) {
+            .ai-agent-button {
+                bottom: max(120px, calc(120px + env(safe-area-inset-bottom)));
+                right: max(20px, calc(20px + env(safe-area-inset-right)));
+            }
+        }
+
+        /* 强制覆盖 MindAR 默认样式 */
+        a-scene {
+            position: fixed !important;
+            top: 0 !important;
+            left: 0 !important;
+            width: 100vw !important;
+            height: 100vh !important;
+            z-index: 1000 !important;
+        }
+
+        /* 防止页面滚动 */
+        body.ar-active {
+            overflow: hidden;
+        }
+    </style>
+</head>
+<body class="bg-[#FFF8E7] text-[#3D2B1F]">
+    <div id="root"></div>
+
+    <!-- React App -->
+    <script type="module" src="./js/app.js"></script>
+    
+    <!-- MindAR + A-Frame Libraries (Lazy Load) -->
+    <script async src="https://cdn.jsdelivr.net/npm/mind-ar@1.2.2/dist/mindar-image.prod.js"></script>
+    <script async src="https://cdn.jsdelivr.net/npm/aframe@1.4.2/dist/aframe.min.js"></script>
+    <script async src="https://cdn.jsdelivr.net/npm/mind-ar@1.2.2/dist/mindar-image-aframe.prod.js"></script>
+
+    <!-- Global Config -->
+    <script>
+        // 全局配置对象（从 config.json 加载）
+        window.CONFIG = {
+            site: {
+                title: "探索老挝 AR",
+                titleEn: "Explore Laos AR",
+                heroTitle: "沉浸式探索老挝古迹",
+                heroSubtitle: "AR奇遇，指尖上的千年文明",
+                heroDescription: "通过增强现实技术，让老挝的古老寺庙、壮丽山河与千年文化在您的指尖重获新生。开启一段穿越时空的文化之旅。",
+                colors: {
+                    primary: "#C8A45C",
+                    secondary: "#8B2D2D",
+                    ivory: "#FFF8E7",
+                    dark: "#3D2B1F",
+                    muted: "#6B5B4F"
+                }
+            },
+            contact: {
+                phone: "+86 134 678 43123",
+                email: "a2918058304@gmail.com",
+                address: "中国武汉中南民族大学 / 老挝万象"
+            },
+            ar: {
+                mindFile: "./assets/targets.mind",
+                models: [
+                    {
+                        id: "tower",
+                        name: "塔銮金塔",
+                        targetIndex: 0,
+                        path: "./assets/models/tower.glb",
+                        scale: "0.5 0.5 0.5",
+                        position: "0 0 0",
+                        rotation: "0 0 0"
+                    }
+                ]
+            },
+            aiAgent: {
+                enabled: true,
+                welcomeMessage: "萨拜迪！我是您的老挝 AI 导游，关于塔銮或凯旋门有什么想问的吗？",
+                name: "老挝小助手",
+                quickReplies: [
+                    "琅勃拉邦有什么好玩的？",
+                    "老挝签证怎么办？",
+                    "推荐一条5天行程",
+                    "AR功能怎么用？"
+                ]
+            }
+        };
+
+        // 检查 debug 模式
+        window.DEBUG_MODE = new URLSearchParams(window.location.search).has('debug');
+    </script>
+</body>
+</html>
